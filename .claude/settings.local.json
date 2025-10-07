@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(kubectl get pods:*)",
+      "Bash(python3:*)",
+      "Bash(kubectl apply:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

@@ -1,0 +1,100 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  namespace: backend
+  labels:
+    app: backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+        version: v1
+    spec:
+      containers:
+      - name: backend
+        image: nginx:alpine
+        ports:
+        - containerPort: 80
+        volumeMounts:
+        - name: nginx-config
+          mountPath: /etc/nginx/conf.d
+        - name: html-content
+          mountPath: /usr/share/nginx/html
+      volumes:
+      - name: nginx-config
+        configMap:
+          name: backend-nginx-config
+      - name: html-content
+        configMap:
+          name: backend-html
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backend-nginx-config
+  namespace: backend
+data:
+  default.conf: |
+    server {
+        listen 80;
+        server_name localhost;
+
+        location /api/data {
+            add_header Content-Type application/json;
+            return 200 '{"message": "Hello from backend service", "timestamp": "$time_iso8601", "service": "backend"}';
+        }
+
+        location /api/health {
+            add_header Content-Type application/json;
+            return 200 '{"status": "healthy"}';
+        }
+
+        location / {
+            root /usr/share/nginx/html;
+            index index.html;
+        }
+    }
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: backend-html
+  namespace: backend
+data:
+  index.html: |
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Backend Service</title>
+    </head>
+    <body>
+        <h1>Backend Service</h1>
+        <p>This is a simple backend service for Istio authorization demo.</p>
+        <p>Available endpoints:</p>
+        <ul>
+            <li><code>/api/data</code> - Returns JSON data</li>
+            <li><code>/api/health</code> - Health check</li>
+        </ul>
+    </body>
+    </html>
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+  namespace: backend
+  labels:
+    app: backend
+spec:
+  selector:
+    app: backend
+  ports:
+  - port: 80
+    targetPort: 80
+    name: http

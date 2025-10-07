@@ -1,0 +1,34 @@
+apiVersion: security.istio.io/v1beta1
+kind: RequestAuthentication
+metadata:
+  name: jwt-backend-offline
+  namespace: backend
+spec:
+  selector:
+    matchLabels:
+      app: backend
+  jwtRules:
+  - issuer: "istio-demo-issuer"
+    audiences:
+    - "backend-service"
+    # Inline JWKS for completely offline demo
+    jwks: |
+      {
+        "keys": [
+          {
+            "kty": "RSA",
+            "use": "sig",
+            "kid": "demo-key-id",
+            "n": "xAE7eB6qugXyCAG3yhh7pkDkT65pHymX-P7KfIupjf59vsdo91bSP9C8H07pSAGQO1MV_xFj9VswgsCg4R6otmg5PV2He95lZdHtOcU5DXIg_pbhLdKXbi66GlVeK6ABZOUW3WYtnNHD-91gVuoeJT_DwtGGcp4ignkgXfkiEm4sw-4sfb4qdt5oLbyVpmW6x9cfa7vs2WTfURiCrBoUqQgpgDqBApAUSCdQc6qRkcIKXw",
+            "e": "AQAB",
+            "alg": "RS256"
+          }
+        ]
+      }
+  outputClaimToHeaders:
+  - header: "x-jwt-sub"
+    claim: "sub"
+  - header: "x-jwt-iss"
+    claim: "iss"
+  - header: "x-jwt-aud"
+    claim: "aud"

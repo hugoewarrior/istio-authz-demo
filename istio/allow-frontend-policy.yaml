@@ -1,0 +1,24 @@
+apiVersion: security.istio.io/v1beta1
+kind: AuthorizationPolicy
+metadata:
+  name: allow-frontend-jwt
+  namespace: backend
+spec:
+  selector:
+    matchLabels:
+      app: backend
+  rules:
+  - from:
+    - source:
+        principals: ["cluster.local/ns/frontend/sa/default"]
+    to:
+    - operation:
+        methods: ["GET"]
+        paths: ["/api/data"]
+    when:
+    - key: request.auth.claims[iss]
+      values: ["istio-demo-issuer"]
+    - key: request.auth.claims[sub]
+      values: ["frontend-service"]
+    - key: request.auth.claims[aud]
+      values: ["backend-service"]

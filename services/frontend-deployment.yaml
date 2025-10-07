@@ -1,0 +1,248 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  namespace: frontend
+  labels:
+    app: frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: frontend
+  template:
+    metadata:
+      labels:
+        app: frontend
+        version: v1
+    spec:
+      containers:
+      - name: frontend
+        image: nginx:alpine
+        ports:
+        - containerPort: 80
+        volumeMounts:
+        - name: nginx-config
+          mountPath: /etc/nginx/conf.d
+        - name: html-content
+          mountPath: /usr/share/nginx/html
+      volumes:
+      - name: nginx-config
+        configMap:
+          name: frontend-nginx-config
+      - name: html-content
+        configMap:
+          name: frontend-html
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: frontend-nginx-config
+  namespace: frontend
+data:
+  default.conf: |
+    server {
+        listen 80;
+        server_name localhost;
+
+        location /api/call-backend {
+            access_log /var/log/nginx/access.log;
+            proxy_pass http://backend.backend.svc.cluster.local/api/data;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            # Add JWT token from header
+            proxy_set_header Authorization $http_authorization;
+        }
+
+        location /api/call-backend-with-jwt {
+            access_log /var/log/nginx/access.log;
+            proxy_pass http://backend.backend.svc.cluster.local/api/data;
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            # Add hardcoded JWT token for demo
+            proxy_set_header Authorization "Bearer eyJhbGciOiJSUzI1NiIsImtpZCI6ImRoRmJxeG52cXdNIiwidHlwIjoiSldUIn0.eyJleHAiOjQ2ODU5ODk3MDAsImZvbyI6ImJhciIsImlhdCI6MTUzMjM4OTcwMCwiaXNzIjoiaXN0aW8tZGVtby1pc3N1ZXIiLCJzdWIiOiJmcm9udGVuZC1zZXJ2aWNlIiwiYXVkIjoiYmFja2VuZC1zZXJ2aWNlIn0.lHbf-wCRNMRQmPDdh_1J4vQz3k1nOqV-9qF4NU_f8gYeYdqQ9xGjNUlAy8FqRxCNtxuP1CrMxdBpxQ3yRzIhOQ";
+        }
+
+        location /test {
+            add_header Content-Type text/html;
+            return 200 '
+            <!DOCTYPE html>
+            <html>
+            <head><title>Test Backend Call</title></head>
+            <body>
+                <h2>Test Backend Connection</h2>
+                <button onclick="callBackend()">Call Backend Service</button>
+                <div id="result"></div>
+                <script>
+                async function callBackend() {
+                    try {
+                        const response = await fetch("/api/call-backend");
+                        const data = await response.text();
+                        document.getElementById("result").innerHTML = "<pre>" + data + "</pre>";
+                    } catch (error) {
+                        document.getElementById("result").innerHTML = "Error: " + error.message;
+                    }
+                }
+                </script>
+            </body>
+            </html>';
+        }
+
+        location / {
+            root /usr/share/nginx/html;
+            index index.html;
+        }
+    }
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: frontend-html
+  namespace: frontend
+data:
+  index.html: |
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <title>Frontend Service</title>
+        <style>
+            body { font-family: Arial, sans-serif; margin: 40px; }
+            .button { padding: 10px 20px; margin: 10px; background: #007cba; color: white; border: none; cursor: pointer; }
+            .result { margin-top: 20px; padding: 10px; border: 1px solid #ddd; background: #f9f9f9; }
+            pre { white-space: pre-wrap; }
+        </style>
+    </head>
+    <body>
+        <h1>Frontend Service - Istio JWT Authorization Demo</h1>
+        <p>This frontend service demonstrates Istio JWT-based authorization when calling the backend service.</p>
+
+        <h3>Test Backend Access:</h3>
+        <button class="button" onclick="callBackend()">Call Backend (No JWT)</button>
+        <button class="button" onclick="callBackendWithJWT()">Call Backend (With Valid JWT)</button>
+        <button class="button" onclick="callBackendWithCustomJWT()">Call Backend (Custom JWT)</button>
+
+        <h3>Custom JWT Testing:</h3>
+        <textarea id="customJWT" placeholder="Paste your JWT token here..." style="width: 100%; height: 60px; margin: 10px 0;"></textarea>
+        <button class="button" onclick="testCustomJWT()">Test Custom JWT</button>
+
+        <div id="result" class="result">
+            Click a button to test the backend connection with different JWT scenarios.
+        </div>
+
+        <script>
+            const validJWT = "eyJhbGciOiJSUzI1NiIsImtpZCI6ImRoRmJxeG52cXdNIiwidHlwIjoiSldUIn0.eyJleHAiOjQ2ODU5ODk3MDAsImZvbyI6ImJhciIsImlhdCI6MTUzMjM4OTcwMCwiaXNzIjoiaXN0aW8tZGVtby1pc3N1ZXIiLCJzdWIiOiJmcm9udGVuZC1zZXJ2aWNlIiwiYXVkIjoiYmFja2VuZC1zZXJ2aWNlIn0.lHbf-wCRNMRQmPDdh_1J4vQz3k1nOqV-9qF4NU_f8gYeYdqQ9xGjNUlAy8FqRxCNtxuP1CrMxdBpxQ3yRzIhOQ";
+
+            async function callBackend() {
+                document.getElementById('result').innerHTML = 'Calling backend without JWT...';
+                try {
+                    const response = await fetch('/api/call-backend');
+                    const data = await response.text();
+                    if (response.ok) {
+                        document.getElementById('result').innerHTML =
+                            '<strong style="color: green;">✅ Success (No JWT Required)</strong><br><pre>' + data + '</pre>';
+                    } else {
+                        document.getElementById('result').innerHTML =
+                            '<strong style="color: red;">❌ Error ' + response.status + ' (JWT Required)</strong><br><pre>' + data + '</pre>';
+                    }
+                } catch (error) {
+                    document.getElementById('result').innerHTML =
+                        '<strong style="color: red;">❌ Network Error:</strong><br>' + error.message;
+                }
+            }
+
+            async function callBackendWithJWT() {
+                document.getElementById('result').innerHTML = 'Calling backend with valid JWT...';
+                try {
+                    const response = await fetch('/api/call-backend-with-jwt');
+                    const data = await response.text();
+                    if (response.ok) {
+                        document.getElementById('result').innerHTML =
+                            '<strong style="color: green;">✅ Success (Valid JWT)</strong><br><pre>' + data + '</pre>';
+                    } else {
+                        document.getElementById('result').innerHTML =
+                            '<strong style="color: red;">❌ Error ' + response.status + '</strong><br><pre>' + data + '</pre>';
+                    }
+                } catch (error) {
+                    document.getElementById('result').innerHTML =
+                        '<strong style="color: red;">❌ Network Error:</strong><br>' + error.message;
+                }
+            }
+
+            async function callBackendWithCustomJWT() {
+                const token = document.getElementById('customJWT').value.trim();
+                if (!token) {
+                    document.getElementById('result').innerHTML =
+                        '<strong style="color: orange;">⚠️ Please enter a JWT token first</strong>';
+                    return;
+                }
+
+                document.getElementById('result').innerHTML = 'Testing custom JWT...';
+                try {
+                    const response = await fetch('/api/call-backend', {
+                        headers: {
+                            'Authorization': 'Bearer ' + token
+                        }
+                    });
+                    const data = await response.text();
+                    if (response.ok) {
+                        document.getElementById('result').innerHTML =
+                            '<strong style="color: green;">✅ Success (Custom JWT Accepted)</strong><br><pre>' + data + '</pre>';
+                    } else {
+                        document.getElementById('result').innerHTML =
+                            '<strong style="color: red;">❌ Error ' + response.status + ' (Invalid JWT)</strong><br><pre>' + data + '</pre>';
+                    }
+                } catch (error) {
+                    document.getElementById('result').innerHTML =
+                        '<strong style="color: red;">❌ Network Error:</strong><br>' + error.message;
+                }
+            }
+
+            function testCustomJWT() {
+                callBackendWithCustomJWT();
+            }
+
+            function showJWTInfo() {
+                document.getElementById('result').innerHTML = `
+                    <strong>Demo JWT Token Information:</strong><br>
+                    <pre>
+Header: {
+  "alg": "RS256",
+  "kid": "dhFbqxnvqwM",
+  "typ": "JWT"
+}
+
+Payload: {
+  "exp": 4685989700,
+  "foo": "bar",
+  "iat": 1532389700,
+  "iss": "istio-demo-issuer",
+  "sub": "frontend-service",
+  "aud": "backend-service"
+}
+                    </pre>
+                `;
+            }
+        </script>
+
+        <hr style="margin: 30px 0;">
+        <button class="button" onclick="showJWTInfo()" style="background: #666;">Show JWT Token Info</button>
+        </script>
+    </body>
+    </html>
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+  namespace: frontend
+  labels:
+    app: frontend
+spec:
+  selector:
+    app: frontend
+  ports:
+  - port: 80
+    targetPort: 80
+    name: http
