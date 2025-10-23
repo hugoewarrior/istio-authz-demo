@@ -15,10 +15,3 @@ spec:
     - operation:
         methods: ["GET"]
         paths: ["/api/data"]
-    when:
-    - key: request.auth.claims[iss]
-      values: ["istio-demo-issuer"]
-    - key: request.auth.claims[sub]
-      values: ["frontend-service"]
-    - key: request.auth.claims[aud]
-      values: ["backend-service"]
