@@ -4,7 +4,4 @@ metadata:
   name: deny-all
   namespace: backend
 spec:
-  selector:
-    matchLabels:
-      app: backend
   rules: []

@@ -57,7 +57,7 @@ echo "   kubectl exec -n frontend \$(kubectl get pod -n frontend -l app=frontend
 echo "   kubectl exec -n frontend \$(kubectl get pod -n frontend -l app=frontend -o jsonpath='{.items[0].metadata.name}') -- curl -s http://backend2.backend.svc.cluster.local/api/data"
 echo ""
 echo "4. Apply allow policy:"
-echo "   kubectl apply -f istio/allow-frontend-policy.yaml"
+echo "   kubectl apply -f istio/allow-frontend-to-backend-policy.yaml"
 echo ""
 echo "5. Test allowed connectivity:"
 echo "   kubectl exec -n frontend \$(kubectl get pod -n frontend -l app=frontend -o jsonpath='{.items[0].metadata.name}') -- curl -s http://backend.backend.svc.cluster.local/api/data"

@@ -1,0 +1,15 @@
+apiVersion: security.istio.io/v1beta1
+kind: RequestAuthentication
+metadata:
+  name: jwt-backend
+  namespace: backend
+spec:
+  selector:
+    matchLabels:
+      app: backend
+  jwtRules:
+  - issuer: "istio-demo-issuer"
+    audiences:
+    - "backend-service"
+    - "frontend-service"
+    jwksUri: "https://dev-keycloak.assanet.com/realms/ASSAExternal/protocol/openid_connect/certs"

@@ -18,71 +18,188 @@ spec:
     spec:
       containers:
       - name: backend2
-        image: nginx:alpine
+        image: node:18-alpine
         ports:
-        - containerPort: 80
+        - containerPort: 3000
+        command: ["/bin/sh"]
+        args: ["-c", "apk add --no-cache curl && node /app/server.js"]
         volumeMounts:
-        - name: nginx-config
-          mountPath: /etc/nginx/conf.d
-        - name: html-content
-          mountPath: /usr/share/nginx/html
+        - name: app-code
+          mountPath: /app
       volumes:
-      - name: nginx-config
+      - name: app-code
         configMap:
-          name: backend2-nginx-config
-      - name: html-content
-        configMap:
-          name: backend2-html
+          name: backend2-app
 ---
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: backend2-nginx-config
+  name: backend2-app
   namespace: backend
 data:
-  default.conf: |
-    server {
-        listen 80;
-        server_name localhost;
+  server.js: |
+    const http = require('http');
+    const https = require('https');
+    const url = require('url');
 
-        location /api/data {
-            add_header Content-Type application/json;
-            return 200 '{"message": "Hello from backend2 service", "timestamp": "$time_iso8601", "service": "backend2"}';
-        }
+    // Sample JWT token for demo purposes
+    const JWT_TOKEN = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJiYWNrZW5kMiIsIm5hbWUiOiJCYWNrZW5kMiBTZXJ2aWNlIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c';
 
-        location /api/health {
-            add_header Content-Type application/json;
-            return 200 '{"status": "healthy"}';
-        }
+    function makeBackendRequest() {
+      return new Promise((resolve, reject) => {
+        const options = {
+          hostname: 'backend.backend.svc.cluster.local',
+          port: 80,
+          path: '/api/data',
+          method: 'GET',
+          headers: {
+            'Authorization': `Bearer ${JWT_TOKEN}`,
+            'Content-Type': 'application/json',
+            'X-Requested-By': 'backend2-service'
+          }
+        };
 
-        location / {
-            root /usr/share/nginx/html;
-            index index.html;
-        }
+        const req = http.request(options, (res) => {
+          let data = '';
+          res.on('data', (chunk) => {
+            data += chunk;
+          });
+          res.on('end', () => {
+            try {
+              const backendResponse = JSON.parse(data);
+              resolve({
+                success: true,
+                backend_response: backendResponse,
+                sync_metadata: {
+                  requested_by: 'backend2',
+                  request_timestamp: new Date().toISOString(),
+                  jwt_token_present: true,
+                  status: 'sync_completed'
+                }
+              });
+            } catch (e) {
+              resolve({
+                success: false,
+                error: 'Failed to parse backend response',
+                raw_response: data,
+                sync_metadata: {
+                  requested_by: 'backend2',
+                  request_timestamp: new Date().toISOString(),
+                  jwt_token_present: true,
+                  status: 'sync_failed'
+                }
+              });
+            }
+          });
+        });
+
+        req.on('error', (err) => {
+          resolve({
+            success: false,
+            error: err.message,
+            sync_metadata: {
+              requested_by: 'backend2',
+              request_timestamp: new Date().toISOString(),
+              jwt_token_present: true,
+              status: 'connection_failed'
+            }
+          });
+        });
+
+        req.setTimeout(5000, () => {
+          req.destroy();
+          resolve({
+            success: false,
+            error: 'Request timeout',
+            sync_metadata: {
+              requested_by: 'backend2',
+              request_timestamp: new Date().toISOString(),
+              jwt_token_present: true,
+              status: 'timeout'
+            }
+          });
+        });
+
+        req.end();
+      });
     }
----
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: backend2-html
-  namespace: backend
-data:
-  index.html: |
-    <!DOCTYPE html>
-    <html>
-    <head>
-        <title>Backend2 Service</title>
-    </head>
-    <body>
-        <h1>Backend2 Service</h1>
-        <p>This is a simple backend2 service for Istio authorization demo.</p>
-        <p>Available endpoints:</p>
-        <ul>
-            <li><code>/api/data</code> - Returns JSON data</li>
-            <li><code>/api/health</code> - Health check</li>
-        </ul>
-    </body>
-    </html>
+
+    const server = http.createServer(async (req, res) => {
+      const parsedUrl = url.parse(req.url, true);
+
+      res.setHeader('Content-Type', 'application/json');
+
+      if (req.method === 'GET') {
+        switch (parsedUrl.pathname) {
+          case '/api/data':
+            res.writeHead(200);
+            res.end(JSON.stringify({
+              message: "Hello from backend2 service",
+              timestamp: new Date().toISOString(),
+              service: "backend2"
+            }));
+            break;
+
+          case '/api/health':
+            res.writeHead(200);
+            res.end(JSON.stringify({ status: "healthy" }));
+            break;
+
+          case '/api/backend-request':
+            const syncResult = await makeBackendRequest();
+            res.writeHead(200);
+            res.end(JSON.stringify(syncResult, null, 2));
+            break;
+
+          case '/':
+            res.setHeader('Content-Type', 'text/html');
+            res.writeHead(200);
+            res.end(`
+              <!DOCTYPE html>
+              <html>
+              <head>
+                  <title>Backend2 Service</title>
+              </head>
+              <body>
+                  <h1>Backend2 Service</h1>
+                  <p>This is a Node.js backend2 service for Istio authorization demo.</p>
+                  <p>Available endpoints:</p>
+                  <ul>
+                      <li><code>/api/data</code> - Returns JSON data</li>
+                      <li><code>/api/health</code> - Health check</li>
+                      <li><code>/api/backend-request</code> - Requests sync data from backend service with JWT</li>
+                  </ul>
+              </body>
+              </html>
+            `);
+            break;
+
+          default:
+            res.writeHead(404);
+            res.end(JSON.stringify({ error: "Not found" }));
+        }
+      } else {
+        res.writeHead(405);
+        res.end(JSON.stringify({ error: "Method not allowed" }));
+      }
+    });
+
+    const PORT = 3000;
+    server.listen(PORT, () => {
+      console.log(`Backend2 service running on port ${PORT}`);
+    });
+
+  package.json: |
+    {
+      "name": "backend2-service",
+      "version": "1.0.0",
+      "description": "Backend2 service for Istio authorization demo",
+      "main": "server.js",
+      "scripts": {
+        "start": "node server.js"
+      },
+      "dependencies": {}
+    }
 ---
 apiVersion: v1
 kind: Service
@@ -96,5 +213,5 @@ spec:
     app: backend2
   ports:
   - port: 80
-    targetPort: 80
+    targetPort: 3000
     name: http
