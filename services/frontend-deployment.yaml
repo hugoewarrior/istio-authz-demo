@@ -207,30 +207,29 @@ data:
                 document.getElementById('result').innerHTML = `
                     <strong>Demo JWT Token Information:</strong><br>
                     <pre>
-Header: {
-  "alg": "RS256",
-  "kid": "dhFbqxnvqwM",
-  "typ": "JWT"
-}
+                    Header: {
+                    "alg": "RS256",
+                    "kid": "dhFbqxnvqwM",
+                    "typ": "JWT"
+                    }
 
-Payload: {
-  "exp": 4685989700,
-  "foo": "bar",
-  "iat": 1532389700,
-  "iss": "istio-demo-issuer",
-  "sub": "frontend-service",
-  "aud": "backend-service"
-}
-                    </pre>
-                `;
-            }
-        </script>
+                    Payload: {
+                    "exp": 4685989700,
+                    "foo": "bar",
+                    "iat": 1532389700,
+                    "iss": "istio-demo-issuer",
+                    "sub": "frontend-service",
+                    "aud": "backend-service"
+                    }
+                                        </pre>
+                                    `;
+                                }
+                            </script>
 
-        <hr style="margin: 30px 0;">
-        <button class="button" onclick="showJWTInfo()" style="background: #666;">Show JWT Token Info</button>
-        </script>
-    </body>
-    </html>
+                            <hr style="margin: 30px 0;">
+                            <button class="button" onclick="showJWTInfo()" style="background: #666;">Show JWT Token Info</button>
+        </body>
+        </html>
 ---
 apiVersion: v1
 kind: Service

@@ -1,3 +1,11 @@
+# To install istio: 
+
+./istio-1.27.1/bin/istioctl install --set values.pilot.resources.requests.cpu=10m --set values.pilot.resources.requests.memory=64Mi -y
+
+## Restart the pods after installation
+kubectl rollout restart deployment -n backend
+kubectl rollout restart deployment -n frontend
+
 # Istio JWT-Based Service Authorization Demo
 
 This demo demonstrates Istio service mesh JWT-based authorization between two services in different namespaces, showing how to secure service-to-service communication using JSON Web Tokens.

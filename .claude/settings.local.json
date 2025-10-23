@@ -3,7 +3,17 @@
     "allow": [
       "Bash(kubectl get pods:*)",
       "Bash(python3:*)",
-      "Bash(kubectl apply:*)"
+      "Bash(kubectl apply:*)",
+      "Bash(curl:*)",
+      "Bash(sh -)",
+      "Bash(./istio-1.27.1/bin/istioctl install:*)",
+      "Bash(kubectl describe:*)",
+      "Bash(kubectl get events:*)",
+      "Bash(kubectl get:*)",
+      "Bash(kubectl label:*)",
+      "Bash(kubectl delete:*)",
+      "Bash(./scripts/deploy.sh:*)",
+      "Bash(kubectl top:*)"
     ],
     "deny": [],
     "ask": []

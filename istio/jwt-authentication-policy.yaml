@@ -27,8 +27,3 @@ spec:
     #       }
     #     ]
     #   }
-  outputClaimToHeaders:
-  - header: "x-jwt-sub"
-    claim: "sub"
-  - header: "x-jwt-iss"
-    claim: "iss"

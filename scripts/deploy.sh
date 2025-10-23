@@ -22,8 +22,10 @@ kubectl apply -f namespaces/
 
 # Wait for namespaces to be ready
 echo "⏳ Waiting for namespaces to be ready..."
-kubectl wait --for=condition=Active namespace/frontend --timeout=60s
-kubectl wait --for=condition=Active namespace/backend --timeout=60s
+until kubectl get namespace frontend -o jsonpath='{.status.phase}' 2>/dev/null | grep -q "Active"; do sleep 2; done
+echo "✓ Frontend namespace is active"
+until kubectl get namespace backend -o jsonpath='{.status.phase}' 2>/dev/null | grep -q "Active"; do sleep 2; done
+echo "✓ Backend namespace is active"
 
 # Deploy services
 echo "🏗️  Deploying services..."
