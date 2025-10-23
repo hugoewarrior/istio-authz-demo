@@ -8,8 +8,9 @@ spec:
     matchLabels:
       app: backend
   jwtRules:
-  - issuer: "istio-demo-issuer"
+  - issuer: "https://dev-keycloak.assanet.com/realms/ASSAExternal"
     audiences:
     - "backend-service"
     - "frontend-service"
-    jwksUri: "https://dev-keycloak.assanet.com/realms/ASSAExternal/protocol/openid_connect/certs"
+    - "autofix"
+    jwksUri: "https://dev-keycloak.assanet.com/realms/ASSAExternal/protocol/openid-connect/certs"

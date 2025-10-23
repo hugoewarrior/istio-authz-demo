@@ -1,0 +1,17 @@
+apiVersion: security.istio.io/v1beta1
+kind: AuthorizationPolicy
+metadata:
+  name: allow-backend2-to-backend
+  namespace: backend
+spec:
+  selector:
+    matchLabels:
+      app: backend
+  rules:
+  - from:
+    - source:
+        principals: ["cluster.local/ns/backend/sa/default"]
+        namespaces: ["backend"]
+    to:
+    - operation:
+        methods: ["GET", "POST"]

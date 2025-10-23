@@ -42,8 +42,8 @@ data:
     const https = require('https');
     const url = require('url');
 
-    // Sample JWT token for demo purposes
-    const JWT_TOKEN = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJiYWNrZW5kMiIsIm5hbWUiOiJCYWNrZW5kMiBTZXJ2aWNlIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c';
+    // Keycloak Token generated in ASSAExternal Realm
+    const JWT_TOKEN = 'eyJhbGciOiJSUzI1NiIsInR5cCIgOiAiSldUIiwia2lkIiA6ICJWSWxfR0hCeXZJSF9uU19pcGt5VktkVW9EaUZwaW9WVG5FU0ZqSHZNdnZVIn0.eyJleHAiOjE3NjEyNTk2MDMsImlhdCI6MTc2MTI1OTMwMywianRpIjoib25ydHJvOjY1ZjA0NzA0LTdmNDctNDI3Yi1iZmNlLWI5YjFkMzdkNWEwNiIsImlzcyI6Imh0dHBzOi8vZGV2LWtleWNsb2FrLmFzc2FuZXQuY29tL3JlYWxtcy9BU1NBRXh0ZXJuYWwiLCJhdWQiOlsic2VydmljZS1hY2NvdW50LXdlYiIsImF1dG9maXgiXSwic3ViIjoiNjVjN2Y4YTMtOGMxZS00Nzg0LTk4N2YtNDNmNzdlNWQxM2JkIiwidHlwIjoiQmVhcmVyIiwiYXpwIjoicGFuLW5leHVzLXRlYW0tb3JnIiwic2lkIjoiMmQ4MzdmZmItODk2NC00MzViLTgzZDctNjhjNjc4MWRiNTJmIiwiYWNyIjoiMSIsImFsbG93ZWQtb3JpZ2lucyI6WyIvKiJdLCJyZXNvdXJjZV9hY2Nlc3MiOnsicGFuLW5leHVzLXRlYW0tb3JnIjp7InJvbGVzIjpbInZpZXdlciJdfSwic2VydmljZS1hY2NvdW50LXdlYiI6eyJyb2xlcyI6WyJ2aWV3ZXIiXX0sImF1dG9maXgiOnsicm9sZXMiOlsidmlld2VyIl19fSwic2NvcGUiOiJvcmdhbml6YXRpb24gcHJvZmlsZSBncm91cHMgZW1haWwgb3JnYW5pemF0aW9uOioiLCJjb20iOnsiYXNzYSI6eyJ3ZWJzaXRlIjoiaHR0cHM6Ly9nb29nbGUuY29tIiwiYmlydGhkYXRlIjoiMTk5Ny0wMy0xOCIsImdlbmRlciI6Ik0iLCJwZXJzb25fdHlwZSI6Ik4iLCJuYW1lIjoiSHVnbyIsImxhc3RfbmFtZSI6Ikd1ZXJyZXJvIiwicGhvbmUxIjoiNjU5NTE0MzMiLCJzdGF0dXMiOiJBQ1RJVkUifX0sImVtYWlsX3ZlcmlmaWVkIjpmYWxzZSwib3JnYW5pemF0aW9uIjp7InBhbi1uZXh1cy10ZWFtLW9yZyI6eyJpZCI6ImVkYzY4NzU3LTEzZTYtNDI1ZC1hYjNlLTU4Njc3NWMwNjMyOCJ9fSwiZ3JvdXBzIjpbIi9wYW4tbmV4dXMtdGVhbS1vcmcvc2VydmljZS1hY2NvdW50LXdlYiIsIi9hdXRvZml4L3RhbGxlci1hIl0sInByZWZlcnJlZF91c2VybmFtZSI6ImhndWVycmVyb0Bhc3NhbmV0LmNvbSIsImVtYWlsIjoiaGd1ZXJyZXJvQGFzc2FuZXQuY29tIn0.aOT64UYOMWtM6WHBI4r7PrZq8-JWb-mmWKhGavxy2H-UnsiyZYYVTsI53ugfAKzFSyvPRkua2ZunUQaoLCbQpXtEoB2mrH4V-M4B1jeIP2X-eR1JNV6zcdAU8styace2-0kKEncMXIdUTBvxbk3HkpHTFCKPLnW9pjMT9WR8QRnEbtUlDvvVx7GI5S0JmYKJqBbIF2imfEf7SZlTzFZZ-v1pFOFf8JUHl1ABSTu9dkxze9QE0IbUOm1Fl0Iq2cyieqgKdr-O1OfdXCW9MtK778C14gvQqoTTP9bKRMdCR6nCtoMSBZQ3_LDWlHcOXvryLi9onEwtsnp8hQeyCIjjdw';
 
     function makeBackendRequest() {
       return new Promise((resolve, reject) => {
@@ -80,7 +80,7 @@ data:
             } catch (e) {
               resolve({
                 success: false,
-                error: 'Failed to parse backend response',
+                error: e.message,
                 raw_response: data,
                 sync_metadata: {
                   requested_by: 'backend2',

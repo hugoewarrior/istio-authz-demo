@@ -40,6 +40,9 @@ Fronent podrá consultar una ruta en específico `/api/backend-request`, pero la
 
 `kubectl apply -f istio/allow-frontend-to-backend2-policy.yaml`
 
+Debido a que backend2 se comunica por detrás con backend, se debe agregar una politica para permitir esta conexión
+`kubectl apply -f istio/allow-backend2-to-backend-policy.yaml`
+
 Request a Backend2: - DENIED
 `kubectl exec -n frontend $(kubectl get pod -n frontend -l app=frontend -o jsonpath='{.items[0].metadata.name}') -- curl -s http://backend2.backend.svc.cluster.local/api/data`
 
@@ -59,6 +62,7 @@ Llamamos nuevamente a backend2 en la ruta que llama a backend, pero nos fallará
 2. Generamos un token desde postman, simulando que lo haría backend2 antes de consultar a backend
 3. Pegamos el token en el deployment
 4. Redesplegamos el deployment y reiniciamos el pod
+ `kubectl apply -f services/`
 
 2. Reiniciar los deployments 
 `kubectl rollout restart deployment -n backend`
