@@ -35,6 +35,7 @@ kubectl apply -f services/
 echo "⏳ Waiting for deployments to be ready..."
 kubectl wait --for=condition=available deployment/frontend -n frontend --timeout=300s
 kubectl wait --for=condition=available deployment/backend -n backend --timeout=300s
+kubectl wait --for=condition=available deployment/backend2 -n backend --timeout=300s
 
 # Check if pods are running
 echo "🔍 Checking pod status..."
@@ -46,17 +47,20 @@ echo ""
 echo "📝 Next steps:"
 echo "1. Test initial connectivity (should work without authorization policies):"
 echo "   kubectl exec -n frontend \$(kubectl get pod -n frontend -l app=frontend -o jsonpath='{.items[0].metadata.name}') -- curl -s http://backend.backend.svc.cluster.local/api/data"
+echo "   kubectl exec -n frontend \$(kubectl get pod -n frontend -l app=frontend -o jsonpath='{.items[0].metadata.name}') -- curl -s http://backend2.backend.svc.cluster.local/api/data"
 echo ""
 echo "2. Apply deny-all policy:"
 echo "   kubectl apply -f istio/deny-all-policy.yaml"
 echo ""
 echo "3. Test blocked connectivity:"
 echo "   kubectl exec -n frontend \$(kubectl get pod -n frontend -l app=frontend -o jsonpath='{.items[0].metadata.name}') -- curl -s http://backend.backend.svc.cluster.local/api/data"
+echo "   kubectl exec -n frontend \$(kubectl get pod -n frontend -l app=frontend -o jsonpath='{.items[0].metadata.name}') -- curl -s http://backend2.backend.svc.cluster.local/api/data"
 echo ""
 echo "4. Apply allow policy:"
 echo "   kubectl apply -f istio/allow-frontend-policy.yaml"
 echo ""
 echo "5. Test allowed connectivity:"
 echo "   kubectl exec -n frontend \$(kubectl get pod -n frontend -l app=frontend -o jsonpath='{.items[0].metadata.name}') -- curl -s http://backend.backend.svc.cluster.local/api/data"
+echo "   kubectl exec -n frontend \$(kubectl get pod -n frontend -l app=frontend -o jsonpath='{.items[0].metadata.name}') -- curl -s http://backend2.backend.svc.cluster.local/api/data"
 echo ""
 echo "Or run: ./scripts/test-authorization.sh"
