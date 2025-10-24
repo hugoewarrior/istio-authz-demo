@@ -28,6 +28,3 @@ Usar ForwardAuth con un servicio de Autenticación centralizado.
 ## Opcional: gateway dedicados solo para casos especiales.
 * Si un equipo requiere features avanzados que Treafik no da por (ej. Developer portal, transformaciones de API, etc.), puede desplegar un gateway propio (yarp, kong, apisix, etc) dentro del namespace. Esto debe ser revisado por el Lead de arquitectura.
 * Este gateway de igual forma debe ir detras del ingress.
-
-## Diagrama
-https://lucid.app/lucidchart/5895bdd9-9a77-42c9-ba89-f1b4724bfa05/edit?invitationId=inv_fc8ab210-f86a-4945-b03c-f3ec0d3e268c&page=0ICoSu3uLP9J#
